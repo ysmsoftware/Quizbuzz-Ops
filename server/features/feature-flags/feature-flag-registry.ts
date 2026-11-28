@@ -251,6 +251,18 @@ export const FEATURE_FLAG_REGISTRY: readonly FeatureFlagRegistryEntry[] = [
     accessModel: 'OPT_IN',
   },
   {
+    key: 'quiz_packs',
+    label: 'Quiz Packs',
+    description:
+      'Lets an organization bundle many quizzes into one pack with modules, a cohort or on-purchase start and a one-a-day drip, assign it to learners or groups, and list it on a public syllabus page. Pack quizzes are taken in the participant portal.',
+    // OPT_IN, mirrored in OPT_IN_ONLY_FLAGS on the main-app side.
+    defaultEnabled: true,
+    severity: FeatureFlagSeverity.STANDARD,
+    supportsOrgOverride: true,
+    requires: ['participant_portal'],
+    accessModel: 'OPT_IN',
+  },
+  {
     key: 'ai_question_generation',
     label: 'AI Question Generation',
     description:

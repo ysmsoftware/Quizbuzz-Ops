@@ -74,6 +74,8 @@ import { BookingsController } from './features/bookings/bookings.controller';
 import { InstitutionRepository } from './features/institution/institution.repository';
 import { InstitutionService } from './features/institution/institution.service';
 import { InstitutionController } from './features/institution/institution.controller';
+import { PacksService } from './features/packs/packs.service';
+import { PacksController } from './features/packs/packs.controller';
 
 import { OrgOwnerNotifier } from './notifications/org-owner-notifier';
 
@@ -137,6 +139,7 @@ export const featureFlagsController = new FeatureFlagsController(featureFlagsSer
 export const billingController = new BillingController(billingService);
 export const bookingsController = new BookingsController(bookingsService);
 export const institutionController = new InstitutionController(institutionService);
+export const packsController = new PacksController(new PacksService());
 export const messagingController = new MessagingController(messagingService);
 export const organizationsController = new OrganizationsController(
   organizationsService,

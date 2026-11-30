@@ -21,9 +21,12 @@ export interface PaymentDetail {
   id: string;
   organizationId: string;
   organizationName: string;
-  contestId: string;
+  contestId: string | null;
   contestTitle: string | null;
-  participantId: string;
+  /** Quiz-pack payments have these instead of a contest and participant. */
+  packEnrollmentId: string | null;
+  packTitle: string | null;
+  participantId: string | null;
   registrationRef: string | null;
   participantStatus: string | null;
   payeeName: string;

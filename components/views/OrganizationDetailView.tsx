@@ -6,7 +6,7 @@ import { useOrganizationDetail } from '@/lib/hooks/useOrganizations';
 import { usePlans } from '@/lib/hooks/usePlans';
 import { useCurrentAdmin } from '@/lib/hooks/useAuth';
 import { useToast } from '@/components/ui/Toast';
-import { Globe, Users, Trophy, User, CreditCard, FileText, Notebook, Layers, Landmark, GraduationCap, ToggleRight, type LucideIcon } from 'lucide-react';
+import { Globe, Users, Trophy, User, CreditCard, FileText, Notebook, Layers, Landmark, GraduationCap, Package, ToggleRight, type LucideIcon } from 'lucide-react';
 
 import OrgDetailHeader from './organization-detail/OrgDetailHeader';
 import OrgOverviewTab from './organization-detail/tabs/OrgOverviewTab';
@@ -17,6 +17,7 @@ import OrgPaymentsTab from './organization-detail/tabs/OrgPaymentsTab';
 import OrgPayoutAccountTab from './organization-detail/tabs/OrgPayoutAccountTab';
 import OrgNotesTab from './organization-detail/tabs/OrgNotesTab';
 import OrgInstitutionTab from './organization-detail/tabs/OrgInstitutionTab';
+import OrgPacksTab from './organization-detail/tabs/OrgPacksTab';
 import OrgFeaturesTab from './organization-detail/tabs/OrgFeaturesTab';
 import OrgInvoicesTab from './invoices/OrgInvoicesTab';
 import OrganizationSubscriptionTab from './OrganizationSubscriptionTab';
@@ -33,7 +34,7 @@ interface DetailViewProps {
   onBack?: () => void;
 }
 
-type DetailTab = 'overview' | 'members' | 'contests' | 'participants' | 'institution' | 'features' | 'payments' | 'invoices' | 'payout_account' | 'notes' | 'subscription';
+type DetailTab = 'overview' | 'members' | 'contests' | 'participants' | 'institution' | 'packs' | 'features' | 'payments' | 'invoices' | 'payout_account' | 'notes' | 'subscription';
 
 export default function OrganizationDetailView({ orgId, onBack }: DetailViewProps) {
   const router = useRouter();
@@ -200,6 +201,7 @@ export default function OrganizationDetailView({ orgId, onBack }: DetailViewProp
     { id: 'contests', label: 'Contests', icon: Trophy },
     { id: 'participants', label: 'Participants', icon: User },
     { id: 'institution', label: 'Institution', icon: GraduationCap },
+    { id: 'packs', label: 'Packs', icon: Package },
     { id: 'features', label: 'Features', icon: ToggleRight },
     { id: 'payments', label: 'Payments', icon: CreditCard },
     { id: 'invoices', label: 'Invoices', icon: FileText },
@@ -277,6 +279,8 @@ export default function OrganizationDetailView({ orgId, onBack }: DetailViewProp
         )}
 
         {activeTab === 'institution' && <OrgInstitutionTab orgId={organization.id} />}
+
+        {activeTab === 'packs' && <OrgPacksTab orgId={organization.id} />}
 
         {activeTab === 'features' && (
           <OrgFeaturesTab orgId={organization.id} canManage={admin?.role === 'SUPER_ADMIN' && organization.status !== 'DELETED'} />

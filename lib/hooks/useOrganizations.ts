@@ -19,6 +19,7 @@ import {
   getOrganizationParticipants,
   getOrganizationNames,
   getOrganizationInstitution,
+  getOrganizationPacks,
   getTypeChangePreview,
   getOrganizationFeatures,
   getOrganizationPayments,
@@ -95,6 +96,15 @@ export function useOrgInstitution(orgId: string, enabled = true) {
   return useQuery({
     queryKey: ['organizations', 'institution', orgId],
     queryFn: () => getOrganizationInstitution(orgId),
+    enabled: !!orgId && enabled,
+  });
+}
+
+/** Quiz packs of one org. `enabled` lets a tab fetch only when it is opened. */
+export function useOrgPacks(orgId: string, enabled = true) {
+  return useQuery({
+    queryKey: ['organizations', 'packs', orgId],
+    queryFn: () => getOrganizationPacks(orgId),
     enabled: !!orgId && enabled,
   });
 }

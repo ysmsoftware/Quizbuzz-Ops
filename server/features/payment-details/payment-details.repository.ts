@@ -9,7 +9,7 @@ export interface IPaymentDetailsRepository {
 }
 
 /**
- * Read-only — the main app's contest-fee `payments` table over queryMainDb,
+ * Read-only — the main app's `payments` table (contest fees and quiz-pack payments) over queryMainDb,
  * joined to who paid and for what. Unlike billing.repository.ts's ledger this
  * returns every Razorpay-side field we store (order ID, failure reason,
  * attempts, webhook flag, raw metadata), for cross-checking against the
@@ -40,6 +40,7 @@ export class PaymentDetailsRepository implements IPaymentDetailsRepository {
           'pay."razorpayPaymentId"',
           'p."registrationRef"',
           'c.title',
+          'pk.title',
           'o.name',
         ],
         search,
@@ -55,6 +56,8 @@ export class PaymentDetailsRepository implements IPaymentDetailsRepository {
       LEFT JOIN contests c ON pay."contestId" = c.id
       LEFT JOIN contacts cnt ON pay."contactId" = cnt.id
       LEFT JOIN participants p ON pay."participantId" = p.id
+      LEFT JOIN pack_enrollments pe ON pay."packEnrollmentId" = pe.id
+      LEFT JOIN packs pk ON pe."packId" = pk.id
       ${where.sql}
     `;
 
@@ -63,6 +66,7 @@ export class PaymentDetailsRepository implements IPaymentDetailsRepository {
       SELECT
         pay.id, pay."organizationId", o.name as "organizationName",
         pay."contestId", c.title as "contestTitle",
+        pay."packEnrollmentId", pk.title as "packTitle",
         pay."participantId", p."registrationRef", p.status as "participantStatus",
         cnt."firstName", cnt."lastName", cnt.email, cnt.phone,
         pay.amount, pay.currency, pay.status,

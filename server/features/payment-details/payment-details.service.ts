@@ -52,6 +52,8 @@ export class PaymentDetailsService implements IPaymentDetailsService {
         organizationName: r.organizationName,
         contestId: r.contestId,
         contestTitle: r.contestTitle,
+        packEnrollmentId: r.packEnrollmentId,
+        packTitle: r.packTitle,
         participantId: r.participantId,
         registrationRef: r.registrationRef,
         participantStatus: r.participantStatus,
@@ -67,7 +69,7 @@ export class PaymentDetailsService implements IPaymentDetailsService {
         failureReason: r.failureReason,
         attempts: r.attempts,
         webhookConfirmed: r.webhookConfirmed,
-        razorpayReceipts: razorpayReceipts(r.participantId),
+        razorpayReceipts: razorpayReceipts(r.participantId ?? r.packEnrollmentId), // the main app keys a pack order by its enrolment id
         orders: ordersByPayment ? ordersByPayment.get(r.id) ?? [] : null,
         metadata: r.metadata,
         paidAt: r.paidAt ? new Date(r.paidAt).toISOString() : null,

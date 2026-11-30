@@ -513,10 +513,13 @@ export class OrganizationsRepository implements IOrganizationsRepository {
         pay.provider,
         COALESCE(pay."razorpayPaymentId", pay."razorpayOrderId") as "referenceId",
         c."firstName" || ' ' || COALESCE(c."lastName", '') as "payeeName",
-        cont.title as "contestTitle"
+        cont.title as "contestTitle",
+        pk.title as "packTitle"
       FROM payments pay
       JOIN contacts c ON pay."contactId" = c.id
-      JOIN contests cont ON pay."contestId" = cont.id
+      LEFT JOIN contests cont ON pay."contestId" = cont.id
+      LEFT JOIN pack_enrollments pe ON pay."packEnrollmentId" = pe.id
+      LEFT JOIN packs pk ON pe."packId" = pk.id
       WHERE pay."organizationId" = $1 AND pay."isDeleted" = false
       ORDER BY date DESC
     `, [orgId]);
@@ -526,7 +529,7 @@ export class OrganizationsRepository implements IOrganizationsRepository {
       source: 'contest_fee' as const,
       referenceId: r.referenceId || `TXN_${r.id}`,
       payeeName: r.payeeName,
-      description: `Quiz Entry Fee: ${r.contestTitle}`,
+      description: r.packTitle ? `Quiz pack: ${r.packTitle}` : `Quiz Entry Fee: ${r.contestTitle}`,
       amount: r.amount / 100, // paise to INR
       status: CONTEST_FEE_STATUS[r.status as string] ?? 'PENDING',
       paymentMethod: r.provider,

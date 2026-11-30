@@ -40,6 +40,7 @@ export type OrgSortField = 'createdAt' | 'name' | 'memberCount' | 'contestCount'
 
 import type { OrgListMember, OrgProfileDetail, OrgContestDetail, OrgParticipantDetail } from '@/server/features/organizations/organizations.types';
 import type { OrgInstitutionSummary } from '@/server/features/institution/institution.types';
+import type { OrgPacksSummary } from '@/server/features/packs/packs.types';
 import type { OrgFeatureAccess } from '@/server/features/feature-flags/feature-flags.types';
 
 export interface GetOrganizationsParams {
@@ -572,6 +573,11 @@ export async function getOrganizationNames(ids: string[]): Promise<Record<string
 /** Learners, groups, contests by mode, gradebook — how this organization uses institution mode. */
 export async function getOrganizationInstitution(orgId: string): Promise<OrgInstitutionSummary> {
   return apiRequest<OrgInstitutionSummary>(`/api/v1/ops/organizations/${orgId}/institution`);
+}
+
+/** Quiz packs of this organization: count, confirmed enrolments, revenue. */
+export async function getOrganizationPacks(orgId: string): Promise<OrgPacksSummary> {
+  return apiRequest<OrgPacksSummary>(`/api/v1/ops/organizations/${orgId}/packs`);
 }
 
 /** Every per-organization flag with this organization's effective state, why, and what blocks it. */

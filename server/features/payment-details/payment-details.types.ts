@@ -6,9 +6,12 @@ export interface PaymentDetailResponse {
   id: string;
   organizationId: string;
   organizationName: string;
-  contestId: string;
+  /** A contest fee has a contest and a participant; a quiz-pack payment has a pack enrolment instead. */
+  contestId: string | null;
   contestTitle: string | null;
-  participantId: string;
+  packEnrollmentId: string | null;
+  packTitle: string | null;
+  participantId: string | null;
   registrationRef: string | null;
   participantStatus: string | null;
   payeeName: string;

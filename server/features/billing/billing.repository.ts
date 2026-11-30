@@ -40,7 +40,7 @@ export class BillingRepository implements IBillingRepository {
         o.name as "organizationName",
         o.slug as "organizationSlug",
         pay."contestId",
-        c.title as "contestTitle",
+        COALESCE(c.title, 'Pack: ' || pk.title) as "contestTitle",
         COALESCE(cnt."firstName" || ' ' || COALESCE(cnt."lastName", ''), 'Unknown Payee') as "payeeName",
         COALESCE(cnt.email, 'unknown@contact.com') as "payeeEmail",
         pay.amount,
@@ -52,6 +52,8 @@ export class BillingRepository implements IBillingRepository {
       FROM payments pay
       JOIN organizations o ON pay."organizationId" = o.id
       LEFT JOIN contests c ON pay."contestId" = c.id
+      LEFT JOIN pack_enrollments pe ON pay."packEnrollmentId" = pe.id
+      LEFT JOIN packs pk ON pe."packId" = pk.id
       LEFT JOIN contacts cnt ON pay."contactId" = cnt.id
       ${where.sql}
       ORDER BY pay."createdAt" DESC

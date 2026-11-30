@@ -186,7 +186,7 @@ export default function PaymentDetailsView() {
                             <span className="text-[10px] font-mono text-muted-foreground block">{p.phone || '—'}</span>
                           </td>
                           <td className="py-2.5 px-4 max-w-[200px]">
-                            <span className="text-foreground block truncate">{p.contestTitle || '—'}</span>
+                            <span className="text-foreground block truncate">{p.contestTitle || (p.packTitle ? `Pack: ${p.packTitle}` : '—')}</span>
                             <span className="text-[10px] text-muted-foreground block truncate">{p.organizationName}</span>
                           </td>
                           <td className="py-2.5 px-4 font-mono whitespace-nowrap">{formatInr(p.amount, { fixed: 2 })}</td>
@@ -298,7 +298,11 @@ export default function PaymentDetailsView() {
                                   <Field label="Registration ref / status">{p.registrationRef || '—'} · {p.participantStatus || '—'}</Field>
                                   <Field label="Contact">{p.email || '—'} · {p.phone || '—'}</Field>
                                   <Field label="Organization">{p.organizationName} <span className="text-slate-500">({p.organizationId})</span></Field>
-                                  <Field label="Contest">{p.contestTitle || '—'} <span className="text-slate-500">({p.contestId})</span></Field>
+                                  {p.packEnrollmentId ? (
+                                    <Field label="Quiz pack">{p.packTitle || '—'} <span className="text-slate-500">(enrolment {p.packEnrollmentId})</span></Field>
+                                  ) : (
+                                    <Field label="Contest">{p.contestTitle || '—'} <span className="text-slate-500">({p.contestId})</span></Field>
+                                  )}
                                   <Field label="Amount">{formatInr(p.amount, { fixed: 2 })} {p.currency}</Field>
                                   <Field label="Created">{format(new Date(p.createdAt), 'dd MMM yyyy, HH:mm:ss')}</Field>
                                   <Field label="Last updated">{format(new Date(p.updatedAt), 'dd MMM yyyy, HH:mm:ss')}</Field>

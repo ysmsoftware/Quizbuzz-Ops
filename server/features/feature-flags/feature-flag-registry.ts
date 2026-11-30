@@ -263,6 +263,18 @@ export const FEATURE_FLAG_REGISTRY: readonly FeatureFlagRegistryEntry[] = [
     accessModel: 'OPT_IN',
   },
   {
+    key: 'study_materials',
+    label: 'Study Materials',
+    description:
+      'Lets an organization share notes, slides and PDFs with learners: folders linked to a learner group, a pack module or a contest, with download, release-date and trash controls. Learners open them from the Materials tab of the participant portal. Storage counts against the plan.',
+    // OPT_IN, mirrored in OPT_IN_ONLY_FLAGS on the main-app side.
+    defaultEnabled: true,
+    severity: FeatureFlagSeverity.STANDARD,
+    supportsOrgOverride: true,
+    requires: ['participant_portal'],
+    accessModel: 'OPT_IN',
+  },
+  {
     key: 'ai_question_generation',
     label: 'AI Question Generation',
     description:

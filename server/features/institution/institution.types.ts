@@ -26,6 +26,20 @@ export interface OrgInstitutionSummary {
   };
   /** Participants of ASSIGNED contests, by status. */
   assigned: { total: number; byStatus: Record<string, number> };
+  /** Academic structure (Sprint 3b). Classes = years, divisions and batches; open = not closed. */
+  academics: {
+    departments: number;
+    courses: number;
+    classes: number;
+    subjects: number;
+    openTerms: number;
+    /** Subjects on classes in open terms. */
+    classSubjects: number;
+    /** Open enrolments in those subjects. */
+    enrollments: number;
+    /** Admissions with status STUDYING. */
+    admissions: number;
+  };
   gradebook: {
     categories: number;
     terms: number;

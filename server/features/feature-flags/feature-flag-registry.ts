@@ -275,6 +275,18 @@ export const FEATURE_FLAG_REGISTRY: readonly FeatureFlagRegistryEntry[] = [
     accessModel: 'OPT_IN',
   },
   {
+    key: 'academics',
+    label: 'Academic Structure',
+    description:
+      'Lets an institution set up its college as one tree (departments, courses, years, divisions, practical batches), with academic years and terms, a subject catalogue, the subjects each class studies each term, who teaches them (and lab assistants), and rosters that follow the class automatically. Learners see their subjects in the portal.',
+    // OPT_IN, mirrored in OPT_IN_ONLY_FLAGS on the main-app side.
+    defaultEnabled: true,
+    severity: FeatureFlagSeverity.STANDARD,
+    supportsOrgOverride: true,
+    requires: ['institution_mode'],
+    accessModel: 'OPT_IN',
+  },
+  {
     key: 'ai_question_generation',
     label: 'AI Question Generation',
     description:

@@ -36,7 +36,7 @@ const toInt = (v: unknown) => Number(v ?? 0);
 
 export class InstitutionRepository {
   async getOrgSummary(orgId: string): Promise<OrgInstitutionSummary> {
-    const [learners, groups, groupLearners, contests, assigned, gradebook, marksheets] = await Promise.all([
+    const [learners, groups, groupLearners, contests, assigned, gradebook, marksheets, academics] = await Promise.all([
       queryMainDb(
         `SELECT
            COUNT(*) FILTER (WHERE "isDeleted" = false)::int AS contacts,
@@ -74,6 +74,20 @@ export class InstitutionRepository {
         [orgId]
       ),
       queryMainDb(`SELECT status, COUNT(*)::int AS n FROM marksheets WHERE "organizationId" = $1 GROUP BY status`, [orgId]),
+      // Sprint 3b academic structure: the tree by kind, catalogue, calendar, this semester's subjects and enrolments.
+      queryMainDb(
+        `SELECT
+           (SELECT COUNT(*) FROM learner_groups WHERE "organizationId" = $1 AND kind = 'DEPARTMENT')::int AS departments,
+           (SELECT COUNT(*) FROM learner_groups WHERE "organizationId" = $1 AND kind = 'PROGRAMME')::int AS courses,
+           (SELECT COUNT(*) FROM learner_groups WHERE "organizationId" = $1 AND kind IN ('YEAR', 'DIVISION', 'BATCH'))::int AS classes,
+           (SELECT COUNT(*) FROM subjects WHERE "organizationId" = $1 AND "archivedAt" IS NULL)::int AS subjects,
+           (SELECT COUNT(*) FROM academic_terms WHERE "organizationId" = $1 AND "closedAt" IS NULL)::int AS "openTerms",
+           (SELECT COUNT(*) FROM class_subjects cs JOIN academic_terms t ON t.id = cs."termId" WHERE cs."organizationId" = $1 AND t."closedAt" IS NULL)::int AS "classSubjects",
+           (SELECT COUNT(*) FROM class_subject_enrollments e JOIN class_subjects cs ON cs.id = e."classSubjectId" JOIN academic_terms t ON t.id = cs."termId"
+             WHERE e."organizationId" = $1 AND e."leftAt" IS NULL AND t."closedAt" IS NULL)::int AS enrollments,
+           (SELECT COUNT(*) FROM programme_admissions WHERE "organizationId" = $1 AND status = 'STUDYING')::int AS admissions`,
+        [orgId]
+      ),
     ]);
 
     const c = {
@@ -110,6 +124,16 @@ export class InstitutionRepository {
       groups: { total: toInt(groups[0]?.total), levels: toInt(groups[0]?.levels), learnersInGroups: toInt(groupLearners[0]?.n) },
       contests: c,
       assigned: { total: sum(assignedByStatus), byStatus: assignedByStatus },
+      academics: {
+        departments: toInt(academics[0]?.departments),
+        courses: toInt(academics[0]?.courses),
+        classes: toInt(academics[0]?.classes),
+        subjects: toInt(academics[0]?.subjects),
+        openTerms: toInt(academics[0]?.openTerms),
+        classSubjects: toInt(academics[0]?.classSubjects),
+        enrollments: toInt(academics[0]?.enrollments),
+        admissions: toInt(academics[0]?.admissions),
+      },
       gradebook: {
         categories: toInt(gradebook[0]?.categories),
         terms: toInt(gradebook[0]?.terms),

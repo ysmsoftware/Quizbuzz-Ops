@@ -61,7 +61,7 @@ export default function OrgInstitutionTab({ orgId }: { orgId: string }) {
     );
   }
 
-  const { learners, groups, contests, assigned, gradebook } = data;
+  const { learners, groups, contests, assigned, gradebook, academics } = data;
   const ungrouped = Math.max(learners.activeLearners - groups.learnersInGroups, 0);
 
   return (
@@ -83,6 +83,19 @@ export default function OrgInstitutionTab({ orgId }: { orgId: string }) {
           <Stat label="Groups" value={formatNumber(groups.total)} />
           <Stat label="Levels deep" value={groups.levels || '—'} />
           <Stat label="In a group" value={formatNumber(groups.learnersInGroups)} sub={ungrouped > 0 ? `${formatNumber(ungrouped)} not in any group` : 'all grouped'} />
+        </div>
+      </Card>
+
+      <Card icon={GraduationCap} title="Academic structure">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <Stat label="Departments" value={formatNumber(academics.departments)} />
+          <Stat label="Courses" value={formatNumber(academics.courses)} />
+          <Stat label="Classes" value={formatNumber(academics.classes)} sub="years, divisions, batches" />
+          <Stat label="Subjects" value={formatNumber(academics.subjects)} sub="in the catalogue" />
+          <Stat label="Open terms" value={formatNumber(academics.openTerms)} />
+          <Stat label="Class subjects" value={formatNumber(academics.classSubjects)} sub="in open terms" />
+          <Stat label="Enrolments" value={formatNumber(academics.enrollments)} sub="in open terms" />
+          <Stat label="Admissions" value={formatNumber(academics.admissions)} sub="studying" />
         </div>
       </Card>
 

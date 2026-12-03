@@ -20,6 +20,9 @@ import { PaymentDetailsRepository } from './features/payment-details/payment-det
 import { PaymentDetailsService } from './features/payment-details/payment-details.service';
 import { PaymentDetailsController } from './features/payment-details/payment-details.controller';
 
+import { FailedJobsRepository } from './features/failed-jobs/failed-jobs.repository';
+import { FailedJobsService } from './features/failed-jobs/failed-jobs.service';
+import { FailedJobsController } from './features/failed-jobs/failed-jobs.controller';
 import { OpsMetricsRepository } from './features/ops-metrics/ops-metrics.repository';
 import { OpsMetricsService } from './features/ops-metrics/ops-metrics.service';
 import { OpsMetricsController } from './features/ops-metrics/ops-metrics.controller';
@@ -108,6 +111,7 @@ export const appSettingsService = new AppSettingsService(appSettingsRepository);
 export const auditLogService = new AuditLogService(auditLogRepository);
 export const mainAppAuditLogService = new MainAppAuditLogService(mainAppAuditLogRepository);
 export const paymentDetailsService = new PaymentDetailsService(paymentDetailsRepository);
+export const failedJobsService = new FailedJobsService(new FailedJobsRepository());
 export const opsMetricsService = new OpsMetricsService(opsMetricsRepository);
 export const jobCheckpointsService = new JobCheckpointsService(jobCheckpointsRepository);
 export const billingService = new BillingService(billingRepository);
@@ -133,6 +137,7 @@ export const appSettingsController = new AppSettingsController(appSettingsServic
 export const auditLogController = new AuditLogController(auditLogService);
 export const mainAppAuditLogController = new MainAppAuditLogController(mainAppAuditLogService);
 export const paymentDetailsController = new PaymentDetailsController(paymentDetailsService);
+export const failedJobsController = new FailedJobsController(failedJobsService);
 export const opsMetricsController = new OpsMetricsController(opsMetricsService);
 export const jobCheckpointsController = new JobCheckpointsController(jobCheckpointsService);
 export const featureFlagsController = new FeatureFlagsController(featureFlagsService);

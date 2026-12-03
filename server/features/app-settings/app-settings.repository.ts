@@ -17,7 +17,7 @@ class AppSettingsUpstreamError extends AppError {
   }
 }
 
-async function callMainApp<T>(path: string, init?: RequestInit, authed = true): Promise<T> {
+export async function callMainApp<T>(path: string, init?: RequestInit, authed = true): Promise<T> {
   if (authed && !env.OPS_SETTINGS_SECRET) {
     throw new AppSettingsUpstreamError('OPS_SETTINGS_SECRET is not configured on this deployment', 500);
   }

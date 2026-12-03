@@ -36,7 +36,7 @@ const toInt = (v: unknown) => Number(v ?? 0);
 
 export class InstitutionRepository {
   async getOrgSummary(orgId: string): Promise<OrgInstitutionSummary> {
-    const [learners, groups, groupLearners, contests, assigned, gradebook, marksheets, academics] = await Promise.all([
+    const [learners, groups, groupLearners, contests, assigned, gradebook, marksheets, academics, staff] = await Promise.all([
       queryMainDb(
         `SELECT
            COUNT(*) FILTER (WHERE "isDeleted" = false)::int AS contacts,
@@ -88,6 +88,17 @@ export class InstitutionRepository {
            (SELECT COUNT(*) FROM programme_admissions WHERE "organizationId" = $1 AND status = 'STUDYING')::int AS admissions`,
         [orgId]
       ),
+      // Sprint 4a staff directory: total, with a login, inactive, active with no open subject.
+      queryMainDb(
+        `SELECT
+           COUNT(*) FILTER (WHERE "isActive")::int AS total,
+           COUNT(*) FILTER (WHERE "isActive" AND "orgMemberId" IS NOT NULL)::int AS "withLogin",
+           COUNT(*) FILTER (WHERE NOT "isActive")::int AS inactive,
+           COUNT(*) FILTER (WHERE "isActive" AND kind IN ('TEACHER','LAB_ASSISTANT','HEAD','GUEST')
+             AND NOT EXISTS (SELECT 1 FROM teaching_assignments ta WHERE ta."staffId" = staff.id AND ta."endsAt" IS NULL))::int AS unassigned
+         FROM staff WHERE "organizationId" = $1`,
+        [orgId]
+      ),
     ]);
 
     const c = {
@@ -133,6 +144,12 @@ export class InstitutionRepository {
         classSubjects: toInt(academics[0]?.classSubjects),
         enrollments: toInt(academics[0]?.enrollments),
         admissions: toInt(academics[0]?.admissions),
+        staff: {
+          total: toInt(staff[0]?.total),
+          withLogin: toInt(staff[0]?.withLogin),
+          inactive: toInt(staff[0]?.inactive),
+          unassigned: toInt(staff[0]?.unassigned),
+        },
       },
       gradebook: {
         categories: toInt(gradebook[0]?.categories),

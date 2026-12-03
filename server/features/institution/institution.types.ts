@@ -39,6 +39,7 @@ export interface OrgInstitutionSummary {
     enrollments: number;
     /** Admissions with status STUDYING. */
     admissions: number;
+    staff: { total: number; withLogin: number; inactive: number; unassigned: number };
   };
   gradebook: {
     categories: number;

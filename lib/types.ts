@@ -34,6 +34,7 @@ export interface Member {
   name: string;
   email: string;
   role: string;
+  title?: string | null;
   joinedDate: string;
 }
 
@@ -57,6 +58,7 @@ export interface Organization {
   updatedAt: string;
   membersCount: number; // Backwards compatibility for templates
   memberCount?: number; // Standard name
+  staffLoginCount?: number;
   contactPerson: ContactPerson;
   ownerName: string;
   ownerEmail: string;

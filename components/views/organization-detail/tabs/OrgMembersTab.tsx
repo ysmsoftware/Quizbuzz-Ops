@@ -52,6 +52,7 @@ export default function OrgMembersTab({ members, isLoadingMembers }: OrgMembersT
                     }`}>
                       {member.role}
                     </span>
+                    {member.title && <span className="ml-2 text-xs text-muted-foreground">{member.title}</span>}
                   </td>
                   <td className="py-3.5 px-6 text-right text-muted-foreground font-mono">
                     {format(new Date(member.joinedDate), 'dd MMM yyyy')}

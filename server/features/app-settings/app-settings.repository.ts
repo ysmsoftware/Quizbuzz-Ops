@@ -1,6 +1,6 @@
 import { env } from '../../config/env';
 import { AppError } from '../../http/errors';
-import { AppLogoResult } from './app-settings.types';
+import { AppLogoResult, AuditRetention } from './app-settings.types';
 
 /**
  * Server-to-server HTTP client for the main app's /api/v1/ops/settings/* and
@@ -60,6 +60,9 @@ export interface IAppSettingsRepository {
   getAppLogo(): Promise<AppLogoResult>;
   uploadAppLogo(fileData: string, fileName: string): Promise<AppLogoResult>;
   removeAppLogo(): Promise<void>;
+  getAuditRetention(): Promise<AuditRetention>;
+  /** With an organizationId: its own period, or null for the default. Without: the default. */
+  setAuditRetention(days: number | null, organizationId?: string): Promise<AuditRetention>;
 }
 
 export class AppSettingsRepository implements IAppSettingsRepository {
@@ -77,6 +80,18 @@ export class AppSettingsRepository implements IAppSettingsRepository {
 
   async removeAppLogo(): Promise<void> {
     await callMainApp<null>('/api/v1/ops/settings/app-logo', { method: 'DELETE' });
+  }
+
+  getAuditRetention(): Promise<AuditRetention> {
+    return callMainApp<AuditRetention>('/api/v1/ops/settings/audit-retention');
+  }
+
+  setAuditRetention(days: number | null, organizationId?: string): Promise<AuditRetention> {
+    return callMainApp<AuditRetention>(`/api/v1/ops/settings/audit-retention${organizationId ? `/${encodeURIComponent(organizationId)}` : ''}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ days }),
+    });
   }
 }
 

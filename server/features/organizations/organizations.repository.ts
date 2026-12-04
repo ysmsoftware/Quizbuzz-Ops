@@ -11,6 +11,7 @@ import { paiseToRupees } from '../../../lib/format';
 import { INSTITUTION_FLAG_KEYS } from '../../../lib/constants/institution';
 import { effectiveOptInKeysSql } from '../institution/institution.repository';
 import { ownerNameSql, ownerEmailSql } from './org-owner.sql';
+import { countedMembersSql, memberRoleLabel, staffLoginsSql } from './member-roles';
 import { confirmedRegistrationSql, registrationCountsSql } from './confirmed-registration.sql';
 import type { OrgSortField } from './organizations.validator';
 import { OrgMemberDetail, OrgContestDetail, OrgParticipantDetail, OrgPaymentDetail } from './organizations.types';
@@ -114,6 +115,7 @@ export interface IOrganizationsRepository {
     maxParticipantsInAContest: number;
     maxQuestionsInAContest: number;
     memberCountUsed: number;
+    staffLoginCount: number;
     aiCreditsUsed: number;
     aiCreditsBalance: number;
   }>;
@@ -157,7 +159,8 @@ export class OrganizationsRepository implements IOrganizationsRepository {
     const dataQuery = `
       SELECT
         o.id, o.name, o.slug, o."logoUrl", o."planSlug", o."createdAt", o."isActive", o."isDeleted",
-        (SELECT COUNT(*)::int FROM org_members WHERE "organizationId" = o.id AND "isActive" = true) as "memberCount",
+        ${countedMembersSql('o.id')} as "memberCount",
+        ${staffLoginsSql('o.id')} as "staffLoginCount",
         (SELECT COUNT(*)::int FROM contests WHERE "organizationId" = o.id AND "isDeleted" = false) as "contestCount",
         (SELECT COUNT(*)::int FROM participants WHERE "organizationId" = o.id AND ${confirmedRegistrationSql()}) as "participantCount",
         ${registrationCountsSql('p."organizationId" = o.id')} as registrations,
@@ -187,7 +190,8 @@ export class OrganizationsRepository implements IOrganizationsRepository {
       SELECT 
         o.id, o.name, o.slug, o."logoUrl", o."planSlug", o."createdAt", o."isActive", o."isDeleted", o."onboardingStep", o."onboardingCompleted",
         (SELECT "profileType" FROM organization_profiles WHERE "organizationId" = o.id) as "profileType",
-        (SELECT COUNT(*)::int FROM org_members WHERE "organizationId" = o.id AND "isActive" = true) as "memberCount",
+        ${countedMembersSql('o.id')} as "memberCount",
+        ${staffLoginsSql('o.id')} as "staffLoginCount",
         (SELECT COUNT(*)::int FROM contests WHERE "organizationId" = o.id AND "isDeleted" = false) as "contestCount",
         (SELECT COUNT(*)::int FROM participants WHERE "organizationId" = o.id AND ${confirmedRegistrationSql()}) as "participantCount",
         ${registrationCountsSql('p."organizationId" = o.id')} as registrations,
@@ -363,9 +367,11 @@ export class OrganizationsRepository implements IOrganizationsRepository {
         a."firstName" || ' ' || a."lastName" as name,
         a.email,
         om.role,
+        s.title,
         om."createdAt" as "joinedDate"
       FROM org_members om
       JOIN admins a ON om."adminId" = a.id
+      LEFT JOIN staff s ON s."orgMemberId" = om.id
       WHERE om."organizationId" = $1 AND om."isActive" = true
       ORDER BY om.role = 'OWNER' DESC, om."createdAt" ASC
     `, [orgId]);
@@ -375,7 +381,8 @@ export class OrganizationsRepository implements IOrganizationsRepository {
       adminId: r.adminId,
       name: r.name,
       email: r.email,
-      role: r.role === 'OWNER' ? 'Owner' : r.role === 'ADMIN' ? 'Admin' : 'Viewer',
+      role: memberRoleLabel(r.role),
+      title: r.title ?? null,
       joinedDate: new Date(r.joinedDate).toISOString(),
     }));
   }
@@ -702,7 +709,7 @@ export class OrganizationsRepository implements IOrganizationsRepository {
    *    contest — not scoped to the cycle, since a contest created in an
    *    earlier cycle can still be actively accepting registrations. Only
    *    confirmed registrations hold a seat.
-   *  - memberCountUsed: same `isActive: true` count
+   *  - memberCountUsed: active Owner, Admin and Viewer only (staff logins are free, Sprint 4); staffLoginCount apart
    *    assertCanInviteMember() uses (includes pending invites).
    *  - aiCreditsUsed: this calendar month's spend (AI credits top up monthly,
    *    not per billing cycle); a stale month's row counts as 0.
@@ -718,6 +725,7 @@ export class OrganizationsRepository implements IOrganizationsRepository {
     maxParticipantsInAContest: number;
     maxQuestionsInAContest: number;
     memberCountUsed: number;
+    staffLoginCount: number;
     aiCreditsUsed: number;
     aiCreditsBalance: number;
   }> {
@@ -749,8 +757,9 @@ export class OrganizationsRepository implements IOrganizationsRepository {
         ) AS "maxQuestionsInAContest",
         (
           SELECT COUNT(*)::int FROM org_members
-          WHERE "organizationId" = $1 AND "isActive" = true
+          WHERE "organizationId" = $1 AND "isActive" = true AND role IN ('OWNER', 'ADMIN', 'VIEWER')
         ) AS "memberCountUsed",
+        ${staffLoginsSql('$1')} AS "staffLoginCount",
         (
           SELECT COALESCE(SUM(used), 0)::float FROM ai_credit_accounts
           WHERE "organizationId" = $1 AND "periodStart" >= date_trunc('month', now() AT TIME ZONE 'UTC')
@@ -768,6 +777,7 @@ export class OrganizationsRepository implements IOrganizationsRepository {
       maxParticipantsInAContest: row.maxParticipantsInAContest ?? 0,
       maxQuestionsInAContest: row.maxQuestionsInAContest ?? 0,
       memberCountUsed: row.memberCountUsed ?? 0,
+      staffLoginCount: row.staffLoginCount ?? 0,
       aiCreditsUsed: row.aiCreditsUsed ?? 0,
       aiCreditsBalance: row.aiCreditsBalance ?? 0,
     };

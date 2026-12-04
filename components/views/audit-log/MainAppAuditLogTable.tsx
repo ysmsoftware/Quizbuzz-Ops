@@ -30,10 +30,12 @@ const PAGE_SIZE = 50;
 export interface MainAppAuditLogTableProps {
   /** Set by AuditLogView — jumps to a fresh "Job Timeline" tab mount, pre-filtered to this requestId. */
   onViewJobTimeline?: (requestId: string) => void;
+  /** Fixed to one organization (its detail page's Activity tab): the org filter is hidden. */
+  organizationId?: string;
 }
 
 /** Main app's own audit trail — reads audit_logs cross-DB via queryMainDb. See AuditLogView.tsx for the tab shell. */
-export default function MainAppAuditLogTable({ onViewJobTimeline }: MainAppAuditLogTableProps) {
+export default function MainAppAuditLogTable({ onViewJobTimeline, organizationId }: MainAppAuditLogTableProps) {
   const [page, setPage] = useState(1);
   const [orgIdFilter, setOrgIdFilter] = useState('');
   const [targetIdFilter, setTargetIdFilter] = useState('');
@@ -62,7 +64,7 @@ export default function MainAppAuditLogTable({ onViewJobTimeline }: MainAppAudit
   const { logs, pagination, isLoading, isFetching, isError } = useMainAppAuditLogs({
     page,
     limit: PAGE_SIZE,
-    organizationId: debouncedOrgId || undefined,
+    organizationId: organizationId ?? (debouncedOrgId || undefined),
     targetId: debouncedTargetId || undefined,
     actorName: debouncedActorName || undefined,
     requestId: debouncedRequestId || undefined,
@@ -119,7 +121,7 @@ export default function MainAppAuditLogTable({ onViewJobTimeline }: MainAppAudit
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+          {!organizationId && <div className="relative">
             <Building2 className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
@@ -128,7 +130,7 @@ export default function MainAppAuditLogTable({ onViewJobTimeline }: MainAppAudit
               placeholder="Organization ID..."
               className="pl-9 h-9 w-40 sm:w-48 text-xs rounded-lg border border-border/40 bg-secondary/20 focus:outline-none focus:border-primary transition-all font-mono"
             />
-          </div>
+          </div>}
 
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />

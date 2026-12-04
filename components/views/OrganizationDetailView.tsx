@@ -6,16 +6,18 @@ import { useOrganizationDetail } from '@/lib/hooks/useOrganizations';
 import { usePlans } from '@/lib/hooks/usePlans';
 import { useCurrentAdmin } from '@/lib/hooks/useAuth';
 import { useToast } from '@/components/ui/Toast';
-import { Globe, Users, Trophy, User, CreditCard, FileText, Notebook, Layers, Landmark, GraduationCap, Package, ToggleRight, type LucideIcon } from 'lucide-react';
+import { Globe, Users, Trophy, User, CreditCard, FileText, Notebook, Layers, Landmark, GraduationCap, Package, ToggleRight, History, type LucideIcon } from 'lucide-react';
 
 import OrgDetailHeader from './organization-detail/OrgDetailHeader';
 import OrgOverviewTab from './organization-detail/tabs/OrgOverviewTab';
+import AuditRetentionCard from './audit-log/AuditRetentionCard';
 import OrgMembersTab from './organization-detail/tabs/OrgMembersTab';
 import OrgContestsTab from './organization-detail/tabs/OrgContestsTab';
 import OrgParticipantsTab from './organization-detail/tabs/OrgParticipantsTab';
 import OrgPaymentsTab from './organization-detail/tabs/OrgPaymentsTab';
 import OrgPayoutAccountTab from './organization-detail/tabs/OrgPayoutAccountTab';
 import OrgNotesTab from './organization-detail/tabs/OrgNotesTab';
+import MainAppAuditLogTable from './audit-log/MainAppAuditLogTable';
 import OrgInstitutionTab from './organization-detail/tabs/OrgInstitutionTab';
 import OrgPacksTab from './organization-detail/tabs/OrgPacksTab';
 import OrgFeaturesTab from './organization-detail/tabs/OrgFeaturesTab';
@@ -34,7 +36,7 @@ interface DetailViewProps {
   onBack?: () => void;
 }
 
-type DetailTab = 'overview' | 'members' | 'contests' | 'participants' | 'institution' | 'packs' | 'features' | 'payments' | 'invoices' | 'payout_account' | 'notes' | 'subscription';
+type DetailTab = 'overview' | 'members' | 'contests' | 'participants' | 'institution' | 'packs' | 'features' | 'payments' | 'invoices' | 'payout_account' | 'notes' | 'subscription' | 'activity';
 
 export default function OrganizationDetailView({ orgId, onBack }: DetailViewProps) {
   const router = useRouter();
@@ -207,6 +209,7 @@ export default function OrganizationDetailView({ orgId, onBack }: DetailViewProp
     { id: 'invoices', label: 'Invoices', icon: FileText },
     { id: 'payout_account', label: 'Payout Account', icon: Landmark },
     { id: 'notes', label: 'Support Notes', icon: Notebook },
+    { id: 'activity', label: 'Activity', icon: History },
     { id: 'subscription', label: 'Subscription', icon: Layers },
   ];
 
@@ -254,13 +257,16 @@ export default function OrganizationDetailView({ orgId, onBack }: DetailViewProp
       {/* Tab Panels */}
       <div className="pt-2">
         {activeTab === 'overview' && (
-          <OrgOverviewTab
-            organization={organization}
-            contests={contests}
-            members={members}
-            paymentAggregates={paymentAggregates}
-            currentPlan={currentPlan}
-          />
+          <div className="space-y-6">
+            <OrgOverviewTab
+              organization={organization}
+              contests={contests}
+              members={members}
+              paymentAggregates={paymentAggregates}
+              currentPlan={currentPlan}
+            />
+            <AuditRetentionCard org={{ id: organization.id, name: organization.name }} />
+          </div>
         )}
 
         {activeTab === 'members' && (
@@ -304,6 +310,8 @@ export default function OrganizationDetailView({ orgId, onBack }: DetailViewProp
             orgName={organization.name}
           />
         )}
+
+        {activeTab === 'activity' && <MainAppAuditLogTable organizationId={organization.id} />}
 
         {activeTab === 'notes' && (
           <OrgNotesTab

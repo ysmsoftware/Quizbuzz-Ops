@@ -95,7 +95,7 @@ export default function OrgOverviewTab({
             </div>
             <div>
               <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground block">Staff Member Accounts</span>
-              <span className="text-foreground font-mono font-bold">{organization.memberCount ?? members.length} admins</span>
+              <span className="text-foreground font-mono font-bold">{organization.memberCount ?? members.length} members{organization.staffLoginCount ? ` · ${organization.staffLoginCount} staff logins (free)` : ""}</span>
             </div>
           </div>
         </div>

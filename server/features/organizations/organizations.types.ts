@@ -1,3 +1,4 @@
+import type { MemberRoleLabel } from './member-roles';
 import type { QuizMode } from './quiz-mode';
 import type { RegistrationCounts } from '../../../lib/types';
 import type { OrgProfileType } from '../../../lib/constants/org-profile-types';
@@ -14,7 +15,8 @@ export interface OrgListMember {
   features: string[];
   /** null = never set (acts as Individual). */
   profileType: OrgProfileType | null;
-  memberCount: number;
+  memberCount: number; // Owner, Admin and Viewer only: what the plan's member limit counts
+  staffLoginCount?: number; // Teacher, Principal, Office, Support logins: free, shown apart
   contestCount: number;
   participantCount: number;
   registrations: RegistrationCounts;
@@ -41,7 +43,8 @@ export interface OrgProfileDetail {
   createdAt: string;
   ownerName: string;
   ownerEmail: string;
-  memberCount: number;
+  memberCount: number; // Owner, Admin and Viewer only: what the plan's member limit counts
+  staffLoginCount?: number; // Teacher, Principal, Office, Support logins: free, shown apart
   contestCount: number;
   participantCount: number;
   registrations: RegistrationCounts;
@@ -68,7 +71,8 @@ export interface OrgMemberDetail {
   adminId: string;
   name: string;
   email: string;
-  role: 'Owner' | 'Admin' | 'Viewer';
+  role: MemberRoleLabel;
+  title: string | null; // the linked staff record's title (Sprint 4 staff logins)
   joinedDate: string;
 }
 

@@ -5,6 +5,7 @@ import { useCurrentAdmin } from '@/lib/hooks/useAuth';
 import { Lock, UserCheck } from 'lucide-react';
 import OpsAuditLogTable from './audit-log/OpsAuditLogTable';
 import MainAppAuditLogTable from './audit-log/MainAppAuditLogTable';
+import AuditRetentionCard from './audit-log/AuditRetentionCard';
 import JobTimelineTable from './audit-log/JobTimelineTable';
 
 type AuditLogTab = 'ops' | 'main-app' | 'job-timeline';
@@ -96,7 +97,10 @@ export default function AuditLogView() {
       {tab === 'ops' ? (
         <OpsAuditLogTable />
       ) : tab === 'main-app' ? (
-        <MainAppAuditLogTable onViewJobTimeline={openJobTimelineForRequest} />
+        <div className="space-y-6">
+          <AuditRetentionCard />
+          <MainAppAuditLogTable onViewJobTimeline={openJobTimelineForRequest} />
+        </div>
       ) : (
         <JobTimelineTable initialRequestId={jobTimelineRequestId} />
       )}

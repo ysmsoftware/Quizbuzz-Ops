@@ -47,6 +47,7 @@ export interface IOrganizationsService {
     maxParticipantsInAContest: number;
     maxQuestionsInAContest: number;
     memberCountUsed: number;
+    staffLoginCount: number;
     aiCreditsUsed: number;
     aiCreditsBalance: number;
     periodStart: string | null;
@@ -95,6 +96,7 @@ export class OrganizationsService implements IOrganizationsService {
         features: r.features ?? [],
         profileType: r.profileType ?? null,
         memberCount: r.memberCount,
+        staffLoginCount: r.staffLoginCount ?? 0,
         contestCount: r.contestCount,
         participantCount: r.participantCount,
         registrations: r.registrations,
@@ -159,6 +161,7 @@ export class OrganizationsService implements IOrganizationsService {
       ownerName: rawOrg.ownerName,
       ownerEmail: rawOrg.ownerEmail,
       memberCount: rawOrg.memberCount,
+      staffLoginCount: rawOrg.staffLoginCount ?? 0,
       contestCount: rawOrg.contestCount,
       participantCount: rawOrg.participantCount,
       registrations: rawOrg.registrations,
@@ -187,6 +190,7 @@ export class OrganizationsService implements IOrganizationsService {
     maxParticipantsInAContest: number;
     maxQuestionsInAContest: number;
     memberCountUsed: number;
+    staffLoginCount: number;
     aiCreditsUsed: number;
     aiCreditsBalance: number;
     periodStart: string | null;

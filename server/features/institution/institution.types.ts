@@ -40,6 +40,7 @@ export interface OrgInstitutionSummary {
     /** Admissions with status STUDYING. */
     admissions: number;
     staff: { total: number; withLogin: number; inactive: number; unassigned: number };
+    timetable: { live: number; slots: number; notices: number };
   };
   gradebook: {
     categories: number;

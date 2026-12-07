@@ -98,6 +98,8 @@ export default function OrgInstitutionTab({ orgId }: { orgId: string }) {
           <Stat label="Admissions" value={formatNumber(academics.admissions)} sub="studying" />
           <Stat label="Staff" value={formatNumber(academics.staff.total)} sub={`${formatNumber(academics.staff.withLogin)} with login · ${formatNumber(academics.staff.inactive)} inactive`} />
           <Stat label="Staff without subjects" value={formatNumber(academics.staff.unassigned)} sub="teaching staff, no open subject" />
+          <Stat label="Live timetables" value={formatNumber(academics.timetable.live)} sub={`${formatNumber(academics.timetable.slots)} lecture slots, drafts included`} />
+          <Stat label="Notices" value={formatNumber(academics.timetable.notices)} sub="sent" />
         </div>
       </Card>
 

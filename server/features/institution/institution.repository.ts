@@ -36,7 +36,7 @@ const toInt = (v: unknown) => Number(v ?? 0);
 
 export class InstitutionRepository {
   async getOrgSummary(orgId: string): Promise<OrgInstitutionSummary> {
-    const [learners, groups, groupLearners, contests, assigned, gradebook, marksheets, academics, staff] = await Promise.all([
+    const [learners, groups, groupLearners, contests, assigned, gradebook, marksheets, academics, staff, timetable] = await Promise.all([
       queryMainDb(
         `SELECT
            COUNT(*) FILTER (WHERE "isDeleted" = false)::int AS contacts,
@@ -99,6 +99,14 @@ export class InstitutionRepository {
          FROM staff WHERE "organizationId" = $1`,
         [orgId]
       ),
+      // Sprint 5a: live timetables, lecture slots (drafts included), notices sent.
+      queryMainDb(
+        `SELECT
+           (SELECT COUNT(*) FROM timetables WHERE "organizationId" = $1 AND status = 'LIVE')::int AS live,
+           (SELECT COUNT(*) FROM timetable_slots WHERE "organizationId" = $1)::int AS slots,
+           (SELECT COUNT(*) FROM notices WHERE "organizationId" = $1)::int AS notices`,
+        [orgId]
+      ),
     ]);
 
     const c = {
@@ -149,6 +157,11 @@ export class InstitutionRepository {
           withLogin: toInt(staff[0]?.withLogin),
           inactive: toInt(staff[0]?.inactive),
           unassigned: toInt(staff[0]?.unassigned),
+        },
+        timetable: {
+          live: toInt(timetable[0]?.live),
+          slots: toInt(timetable[0]?.slots),
+          notices: toInt(timetable[0]?.notices),
         },
       },
       gradebook: {

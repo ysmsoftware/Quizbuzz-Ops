@@ -14,7 +14,9 @@ export const ORG_PROFILE_TYPES = [
 export type OrgProfileType = (typeof ORG_PROFILE_TYPES)[number]['value'];
 export const ORG_PROFILE_TYPE_VALUES = ORG_PROFILE_TYPES.map((t) => t.value) as unknown as [OrgProfileType, ...OrgProfileType[]];
 
-const INSTITUTION_PRESET = ['institution_mode', 'participant_portal', 'gradebook', 'window_contests', 'question_pools'];
+// Copy of the main app's COACHING_PRESET / COLLEGE_PRESET. Coaching gets academics in its coaching shape (Sprint 4b).
+const COACHING_PRESET = ['institution_mode', 'participant_portal', 'gradebook', 'window_contests', 'question_pools', 'study_materials', 'academics'];
+const COLLEGE_PRESET = COACHING_PRESET;
 const COMPANY_PRESET = ['participant_portal', 'window_contests', 'question_pools'];
 // Employees are organised in teams, so groups too (decision D5).
 const EMPLOYEE_PRESET = [...COMPANY_PRESET, 'institution_mode'];
@@ -23,8 +25,8 @@ const COMPANY_DENIED = ['razorpay_gateway_active', 'ambassador_program_enabled']
 /** OPT_IN flags the type turns on when the org has no override. */
 export const TYPE_FLAG_PRESET: Record<OrgProfileType, readonly string[]> = {
   INDIVIDUAL: [],
-  COACHING: INSTITUTION_PRESET,
-  EDUCATIONAL: INSTITUTION_PRESET,
+  COACHING: COACHING_PRESET,
+  EDUCATIONAL: COLLEGE_PRESET,
   COMPANY_HIRING: COMPANY_PRESET,
   COMPANY_INTERNAL: EMPLOYEE_PRESET,
 };

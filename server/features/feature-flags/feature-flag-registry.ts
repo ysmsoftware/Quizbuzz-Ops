@@ -287,6 +287,18 @@ export const FEATURE_FLAG_REGISTRY: readonly FeatureFlagRegistryEntry[] = [
     accessModel: 'OPT_IN',
   },
   {
+    key: 'attendance',
+    label: 'Attendance',
+    description:
+      'Lets teachers and lab assistants take attendance on a started lecture: a rotating QR that learners scan from the portal, or by hand. Learners see their attendance per subject; heads and admins see registers and export them. Needs Academic Structure.',
+    // OPT_IN, mirrored in OPT_IN_ONLY_FLAGS on the main-app side (Sprint 6).
+    defaultEnabled: true,
+    severity: FeatureFlagSeverity.STANDARD,
+    supportsOrgOverride: true,
+    requires: ['academics'],
+    accessModel: 'OPT_IN',
+  },
+  {
     key: 'ai_question_generation',
     label: 'AI Question Generation',
     description:

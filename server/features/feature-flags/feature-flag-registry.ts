@@ -299,6 +299,18 @@ export const FEATURE_FLAG_REGISTRY: readonly FeatureFlagRegistryEntry[] = [
     accessModel: 'OPT_IN',
   },
   {
+    key: 'live_polls',
+    label: 'Live Polls',
+    description:
+      'Lets teachers run anonymous polls in a lecture, prepared ahead or typed on the spot, with an understanding check at the end. Learners answer from the portal; counts update live. Nobody can see who answered what. Needs Academic Structure.',
+    // OPT_IN, mirrored in OPT_IN_ONLY_FLAGS on the main-app side (Sprint 7).
+    defaultEnabled: true,
+    severity: FeatureFlagSeverity.STANDARD,
+    supportsOrgOverride: true,
+    requires: ['academics'],
+    accessModel: 'OPT_IN',
+  },
+  {
     key: 'ai_question_generation',
     label: 'AI Question Generation',
     description:

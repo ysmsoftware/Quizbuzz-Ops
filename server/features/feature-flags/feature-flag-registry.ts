@@ -311,6 +311,18 @@ export const FEATURE_FLAG_REGISTRY: readonly FeatureFlagRegistryEntry[] = [
     accessModel: 'OPT_IN',
   },
   {
+    key: 'phone_notifications',
+    label: 'Phone Notifications',
+    description:
+      'Sends learners a phone notification (web push) for what lands in their bell: new tests, results, notices. Learners choose which ones in the portal; the org can turn each kind off. The bell itself works without this. Needs the Learner Portal, and the server needs its VAPID keys set.',
+    // OPT_IN, mirrored in OPT_IN_ONLY_FLAGS on the main-app side (Sprint 15). In no type preset: ops turns it on per org.
+    defaultEnabled: true,
+    severity: FeatureFlagSeverity.STANDARD,
+    supportsOrgOverride: true,
+    requires: ['participant_portal'],
+    accessModel: 'OPT_IN',
+  },
+  {
     key: 'ai_question_generation',
     label: 'AI Question Generation',
     description:

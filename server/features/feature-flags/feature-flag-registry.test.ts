@@ -18,3 +18,16 @@ test('coaching and college types turn live polls on, company types do not', () =
   assert.ok(!TYPE_FLAG_PRESET.COMPANY_HIRING.includes('live_polls'));
   assert.ok(!TYPE_FLAG_PRESET.COMPANY_INTERNAL.includes('live_polls'));
 });
+
+// Mirrors the main app's feature-flags.ts (Sprint 15, phone notifications): opt-in per org, never in a preset.
+test('phone_notifications is an opt-in flag that needs the learner portal', () => {
+  const entry = FEATURE_FLAG_REGISTRY.find((f) => f.key === 'phone_notifications');
+  assert.ok(entry, 'phone_notifications is missing from the registry');
+  assert.equal(entry.accessModel, 'OPT_IN');
+  assert.equal(entry.supportsOrgOverride, true);
+  assert.deepEqual(requiresOf('phone_notifications'), ['participant_portal']);
+});
+
+test('no org type turns phone notifications on by itself', () => {
+  for (const [type, preset] of Object.entries(TYPE_FLAG_PRESET)) assert.ok(!preset.includes('phone_notifications'), type);
+});

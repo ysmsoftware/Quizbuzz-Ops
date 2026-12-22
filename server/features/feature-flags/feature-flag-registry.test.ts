@@ -32,6 +32,16 @@ test('no org type turns phone notifications on by itself', () => {
   for (const [type, preset] of Object.entries(TYPE_FLAG_PRESET)) assert.ok(!preset.includes('phone_notifications'), type);
 });
 
+// Mirrors the main app's feature-flags.ts (Sprint 8-1, lecture changes): colleges only, coaching has no timetables yet.
+test('timetable_ops is an opt-in flag that needs Academic Structure and only colleges get by type', () => {
+  const entry = FEATURE_FLAG_REGISTRY.find((f) => f.key === 'timetable_ops');
+  assert.ok(entry, 'timetable_ops is missing from the registry');
+  assert.equal(entry.accessModel, 'OPT_IN');
+  assert.equal(entry.supportsOrgOverride, true);
+  assert.deepEqual(requiresOf('timetable_ops'), ['academics']);
+  assert.deepEqual(Object.entries(TYPE_FLAG_PRESET).filter(([, p]) => p.includes('timetable_ops')).map(([t]) => t), ['EDUCATIONAL']);
+});
+
 // Mirrors the main app's feature-flags.ts (Sprint 7b, feedback rounds): opt-in per org, needs Academic Structure.
 test('feedback is an opt-in flag that needs Academic Structure', () => {
   const entry = FEATURE_FLAG_REGISTRY.find((f) => f.key === 'feedback');

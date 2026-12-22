@@ -323,6 +323,18 @@ export const FEATURE_FLAG_REGISTRY: readonly FeatureFlagRegistryEntry[] = [
     accessModel: 'OPT_IN',
   },
   {
+    key: 'timetable_ops',
+    label: 'Lecture Changes and Cover',
+    description:
+      'Lets teachers swap or hand over a lecture for one date, heads approve it, cover an absent teacher and add extra lectures. Learners and teachers see the changed lecture. Colleges only: it needs a live timetable. Needs Academic Structure.',
+    // OPT_IN, mirrored in OPT_IN_ONLY_FLAGS on the main-app side (Sprint 8-1). In the college preset, not in coaching.
+    defaultEnabled: true,
+    severity: FeatureFlagSeverity.STANDARD,
+    supportsOrgOverride: true,
+    requires: ['academics'],
+    accessModel: 'OPT_IN',
+  },
+  {
     key: 'phone_notifications',
     label: 'Phone Notifications',
     description:

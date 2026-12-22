@@ -311,6 +311,18 @@ export const FEATURE_FLAG_REGISTRY: readonly FeatureFlagRegistryEntry[] = [
     accessModel: 'OPT_IN',
   },
   {
+    key: 'feedback',
+    label: 'Feedback rounds',
+    description:
+      'Heads ask learners for anonymous feedback about teaching, once, weekly, monthly or after lectures. Results show only when 5 or more learners answered.',
+    // OPT_IN, mirrored in OPT_IN_ONLY_FLAGS on the main-app side (Sprint 7b).
+    defaultEnabled: true,
+    severity: FeatureFlagSeverity.STANDARD,
+    supportsOrgOverride: true,
+    requires: ['academics'],
+    accessModel: 'OPT_IN',
+  },
+  {
     key: 'phone_notifications',
     label: 'Phone Notifications',
     description:

@@ -31,3 +31,19 @@ test('phone_notifications is an opt-in flag that needs the learner portal', () =
 test('no org type turns phone notifications on by itself', () => {
   for (const [type, preset] of Object.entries(TYPE_FLAG_PRESET)) assert.ok(!preset.includes('phone_notifications'), type);
 });
+
+// Mirrors the main app's feature-flags.ts (Sprint 7b, feedback rounds): opt-in per org, needs Academic Structure.
+test('feedback is an opt-in flag that needs Academic Structure', () => {
+  const entry = FEATURE_FLAG_REGISTRY.find((f) => f.key === 'feedback');
+  assert.ok(entry, 'feedback is missing from the registry');
+  assert.equal(entry.accessModel, 'OPT_IN');
+  assert.equal(entry.supportsOrgOverride, true);
+  assert.deepEqual(requiresOf('feedback'), ['academics']);
+});
+
+test('coaching and college types turn feedback rounds on, company types do not', () => {
+  assert.ok(TYPE_FLAG_PRESET.COACHING.includes('feedback'));
+  assert.ok(TYPE_FLAG_PRESET.EDUCATIONAL.includes('feedback'));
+  assert.ok(!TYPE_FLAG_PRESET.COMPANY_HIRING.includes('feedback'));
+  assert.ok(!TYPE_FLAG_PRESET.COMPANY_INTERNAL.includes('feedback'));
+});

@@ -15,7 +15,7 @@ export type OrgProfileType = (typeof ORG_PROFILE_TYPES)[number]['value'];
 export const ORG_PROFILE_TYPE_VALUES = ORG_PROFILE_TYPES.map((t) => t.value) as unknown as [OrgProfileType, ...OrgProfileType[]];
 
 // Copy of the main app's COACHING_PRESET / COLLEGE_PRESET. Coaching gets academics in its coaching shape (Sprint 4b).
-const COACHING_PRESET = ['institution_mode', 'participant_portal', 'gradebook', 'window_contests', 'question_pools', 'study_materials', 'academics', 'attendance', 'live_polls'];
+const COACHING_PRESET = ['institution_mode', 'participant_portal', 'gradebook', 'window_contests', 'question_pools', 'study_materials', 'academics', 'attendance', 'live_polls', 'feedback'];
 const COLLEGE_PRESET = COACHING_PRESET;
 const COMPANY_PRESET = ['participant_portal', 'window_contests', 'question_pools'];
 // Employees are organised in teams, so groups too (decision D5).

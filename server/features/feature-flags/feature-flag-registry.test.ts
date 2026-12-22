@@ -42,6 +42,16 @@ test('timetable_ops is an opt-in flag that needs Academic Structure and only col
   assert.deepEqual(Object.entries(TYPE_FLAG_PRESET).filter(([, p]) => p.includes('timetable_ops')).map(([t]) => t), ['EDUCATIONAL']);
 });
 
+// Mirrors the main app's feature-flags.ts (Sprint 8b, catch-up planner): on top of lecture changes, one college at a time.
+test('catch_up_planner is an opt-in flag that needs lecture changes and no org type gets by itself', () => {
+  const entry = FEATURE_FLAG_REGISTRY.find((f) => f.key === 'catch_up_planner');
+  assert.ok(entry, 'catch_up_planner is missing from the registry');
+  assert.equal(entry.accessModel, 'OPT_IN');
+  assert.equal(entry.supportsOrgOverride, true);
+  assert.deepEqual(requiresOf('catch_up_planner'), ['timetable_ops']);
+  for (const [type, preset] of Object.entries(TYPE_FLAG_PRESET)) assert.ok(!preset.includes('catch_up_planner'), type);
+});
+
 // Mirrors the main app's feature-flags.ts (Sprint 7b, feedback rounds): opt-in per org, needs Academic Structure.
 test('feedback is an opt-in flag that needs Academic Structure', () => {
   const entry = FEATURE_FLAG_REGISTRY.find((f) => f.key === 'feedback');

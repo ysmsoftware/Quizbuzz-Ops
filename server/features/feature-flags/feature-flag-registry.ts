@@ -335,6 +335,18 @@ export const FEATURE_FLAG_REGISTRY: readonly FeatureFlagRegistryEntry[] = [
     accessModel: 'OPT_IN',
   },
   {
+    key: 'catch_up_planner',
+    label: 'Catch-up Planner',
+    description:
+      'Shows heads which lectures of other subjects can go to a subject that is behind before its exam, and applies the ones they tick. Both teachers are told. Colleges only. Needs Lecture Changes and Cover.',
+    // OPT_IN, mirrored in OPT_IN_ONLY_FLAGS on the main-app side (Sprint 8b). In no org type's preset.
+    defaultEnabled: true,
+    severity: FeatureFlagSeverity.STANDARD,
+    supportsOrgOverride: true,
+    requires: ['timetable_ops'],
+    accessModel: 'OPT_IN',
+  },
+  {
     key: 'phone_notifications',
     label: 'Phone Notifications',
     description:

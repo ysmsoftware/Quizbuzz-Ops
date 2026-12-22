@@ -68,6 +68,7 @@ export interface CreateOrgWithOwnerInput {
   ownerLastName: string;
   ownerEmail: string;
   profileType?: OrgProfileType;
+  timezone: string;
 }
 
 // Whitelist: the only strings that ever reach ORDER BY.
@@ -89,6 +90,7 @@ export interface IOrganizationsRepository {
   updateMainDbOrganization(orgId: string, fields: { name?: string; logoUrl?: string | null }): Promise<void>;
   setMainDbOrganizationDeleted(orgId: string, deleted: boolean, isActiveAfter: boolean): Promise<void>;
   setMainDbProfileType(orgId: string, profileType: OrgProfileType): Promise<void>;
+  setMainDbTimeZone(orgId: string, timezone: string): Promise<void>;
   getTypeChangeImpact(orgId: string): Promise<TypeChangeImpact>;
   hasOpenSuspension(orgId: string): Promise<boolean>;
   getOwnerContact(orgId: string): Promise<{ name: string; email: string } | null>;
@@ -190,6 +192,7 @@ export class OrganizationsRepository implements IOrganizationsRepository {
       SELECT 
         o.id, o.name, o.slug, o."logoUrl", o."planSlug", o."createdAt", o."isActive", o."isDeleted", o."onboardingStep", o."onboardingCompleted",
         (SELECT "profileType" FROM organization_profiles WHERE "organizationId" = o.id) as "profileType",
+        (SELECT "timezone" FROM organization_profiles WHERE "organizationId" = o.id) as "timezone",
         ${countedMembersSql('o.id')} as "memberCount",
         ${staffLoginsSql('o.id')} as "staffLoginCount",
         (SELECT COUNT(*)::int FROM contests WHERE "organizationId" = o.id AND "isDeleted" = false) as "contestCount",
@@ -264,13 +267,12 @@ export class OrganizationsRepository implements IOrganizationsRepository {
          VALUES ($1, $2, $3, 'OWNER', NOW(), NOW(), true, NOW(), NOW())`,
         [memberId, orgId, adminId]
       );
-      if (input.profileType) {
-        await client.query(
-          `INSERT INTO organization_profiles (id, "organizationId", "profileType", "updatedAt")
-           VALUES ($1, $2, $3::"OrgProfileType", NOW())`,
-          [generateUlid(), orgId, input.profileType]
-        );
-      }
+      // A null type leaves the owner to choose it in onboarding.
+      await client.query(
+        `INSERT INTO organization_profiles (id, "organizationId", "profileType", "timezone", "updatedAt")
+         VALUES ($1, $2, $3::"OrgProfileType", $4, NOW())`,
+        [generateUlid(), orgId, input.profileType ?? null, input.timezone]
+      );
       await client.query('COMMIT');
     } catch (err) {
       await client.query('ROLLBACK');
@@ -298,7 +300,6 @@ export class OrganizationsRepository implements IOrganizationsRepository {
     await queryMainDb(`UPDATE organizations SET ${sets.join(', ')}, "updatedAt" = NOW() WHERE id = $${params.length}`, params);
   }
 
-  /** Set the org's type (creates the profile row if onboarding never did). Needs grant 007. */
   async getTypeChangeImpact(orgId: string): Promise<TypeChangeImpact> {
     const rows = await queryMainDb<TypeChangeImpact>(
       `SELECT
@@ -313,6 +314,17 @@ export class OrganizationsRepository implements IOrganizationsRepository {
     return rows[0] ?? { openPublicContests: 0, openPaidContests: 0, liveAssignedContests: 0 };
   }
 
+  /** Set the org's time zone (creates the profile row if onboarding never did). Needs grant 014. */
+  async setMainDbTimeZone(orgId: string, timezone: string): Promise<void> {
+    await queryMainDb(
+      `INSERT INTO organization_profiles (id, "organizationId", "timezone", "updatedAt")
+       VALUES ($1, $2, $3, NOW())
+       ON CONFLICT ("organizationId") DO UPDATE SET "timezone" = EXCLUDED."timezone", "updatedAt" = NOW()`,
+      [generateUlid(), orgId, timezone]
+    );
+  }
+
+  /** Set the org's type (creates the profile row if onboarding never did). Needs grant 007. */
   async setMainDbProfileType(orgId: string, profileType: OrgProfileType): Promise<void> {
     await queryMainDb(
       `INSERT INTO organization_profiles (id, "organizationId", "profileType", "updatedAt")

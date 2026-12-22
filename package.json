@@ -14,7 +14,8 @@
     "db:seed": "node prisma/seed.js",
     "seed:platform-admin": "tsx --env-file=.env scripts/seed-platform-admin.ts",
     "flags:sync": "tsx --env-file=.env scripts/sync-feature-flags.ts",
-    "colleges:import": "tsx --env-file=.env scripts/import-colleges-from-csv.ts"
+    "colleges:import": "tsx --env-file=.env scripts/import-colleges-from-csv.ts",
+    "orgs:timezones": "tsx --env-file=.env scripts/list-org-timezones.ts"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

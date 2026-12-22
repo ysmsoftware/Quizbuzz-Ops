@@ -4,18 +4,24 @@ import React from 'react';
 import { Edit3, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { ORG_PROFILE_TYPES, type OrgProfileType } from '@/lib/constants/org-profile-types';
+import { readTimeZone } from '@/lib/time-zone';
+import TimeZoneField from './TimeZoneField';
 import TypeChangeNotice from './TypeChangeNotice';
 
 export interface OrgEditFields {
   name: string;
   logoUrl: string;
   profileType: OrgProfileType;
+  /** '' while the saved value cannot be read and nothing else was picked. */
+  timezone: string;
 }
 
 interface OrgEditModalProps {
   orgId: string;
   /** The saved type; null = never set (acts as Individual). */
   savedType: OrgProfileType | null;
+  /** As saved; null = never set (India time). */
+  savedTimeZone: string | null;
   isOpen: boolean;
   onClose: () => void;
   editFields: OrgEditFields;
@@ -27,6 +33,7 @@ interface OrgEditModalProps {
 export default function OrgEditModal({
   orgId,
   savedType,
+  savedTimeZone,
   isOpen,
   onClose,
   editFields,
@@ -36,12 +43,14 @@ export default function OrgEditModal({
 }: OrgEditModalProps) {
   if (!isOpen) return null;
 
+  const timeZone = readTimeZone(savedTimeZone);
+
   return (
     <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="bg-card border border-border/50 shadow-2xl rounded-xl p-6 w-full max-w-md space-y-4 font-sans"
+        className="bg-card border border-border/50 shadow-2xl rounded-xl p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto space-y-4 font-sans"
       >
         <div className="flex justify-between items-center pb-2 border-b border-border/40">
           <h3 className="font-bold text-foreground text-sm flex items-center gap-1.5">
@@ -63,6 +72,19 @@ export default function OrgEditModal({
               className="w-full px-3 py-2 text-xs bg-secondary/20 focus:bg-card border border-border/50 rounded-lg outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-foreground"
             />
           </div>
+
+          <TimeZoneField value={editFields.timezone} onChange={(timezone) => setEditFields(prev => ({ ...prev, timezone }))}>
+            {timeZone.state === 'invalid' && !editFields.timezone && (
+              <p className="text-[10px] text-amber-600 dark:text-amber-400">
+                The saved value &ldquo;{savedTimeZone}&rdquo; is not a time zone, so India time is used. Choose one to fix it.
+              </p>
+            )}
+            {editFields.timezone && editFields.timezone !== timeZone.zone && (
+              <p className="text-[10px] text-amber-600 dark:text-amber-400" role="status">
+                Scheduled tests will show new times.
+              </p>
+            )}
+          </TimeZoneField>
 
           <div className="space-y-1">
             <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">Logo Image URL</label>

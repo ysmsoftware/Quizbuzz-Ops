@@ -60,6 +60,12 @@ export function SearchSelect({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const pick = (next: string) => {
+    onChange(next);
+    setOpen(false);
+    setSearch('');
+  };
+
   return (
     <div ref={rootRef} className={cx('relative', className)}>
       <button
@@ -82,6 +88,11 @@ export function SearchSelect({
               autoFocus
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter') return;
+                e.preventDefault(); // inside a form, Enter would otherwise submit it
+                if (search.trim() && filtered.length === 1) pick(filtered[0].value);
+              }}
               placeholder={searchPlaceholder}
               className="w-full bg-transparent text-xs outline-none text-foreground placeholder:text-muted-foreground"
             />
@@ -94,11 +105,7 @@ export function SearchSelect({
                 <button
                   key={option.value}
                   type="button"
-                  onClick={() => {
-                    onChange(option.value);
-                    setOpen(false);
-                    setSearch('');
-                  }}
+                  onClick={() => pick(option.value)}
                   className={cx(
                     'w-full text-left px-3 py-2 text-xs hover:bg-secondary/60 cursor-pointer',
                     option.value === value ? 'bg-primary/10 font-semibold text-foreground' : 'text-foreground'

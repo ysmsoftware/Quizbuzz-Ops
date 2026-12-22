@@ -7,6 +7,8 @@ import { SubscriptionPlan } from '@/lib/types';
 import { formatInr } from '@/lib/format';
 import type { CreateOrganizationInput } from '@/lib/api/organizations';
 import { ORG_PROFILE_TYPES } from '@/lib/constants/org-profile-types';
+import { DEFAULT_TIME_ZONE } from '@/lib/time-zone';
+import TimeZoneField from './TimeZoneField';
 
 interface OrgCreateModalProps {
   isOpen: boolean;
@@ -26,7 +28,7 @@ const labelClass = 'text-[10px] font-bold uppercase tracking-wider text-muted-fo
 /** Onboard a tenant from Ops: creates the organization and its owner account, then emails the owner. */
 export default function OrgCreateModal({ isOpen, onClose, plans, isCreating, onSubmit }: OrgCreateModalProps) {
   const starterId = useMemo(() => plans.find((p) => p.slug === 'free')?.id ?? '', [plans]);
-  const [form, setForm] = useState({ name: '', slug: '', ownerName: '', ownerEmail: '', planId: '', profileType: '' });
+  const [form, setForm] = useState({ name: '', slug: '', ownerName: '', ownerEmail: '', planId: '', profileType: '', timezone: DEFAULT_TIME_ZONE });
   const [slugTouched, setSlugTouched] = useState(false);
 
   if (!isOpen) return null;
@@ -38,7 +40,7 @@ export default function OrgCreateModal({ isOpen, onClose, plans, isCreating, onS
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="bg-card border border-border/50 shadow-2xl rounded-xl p-6 w-full max-w-md space-y-4 font-sans"
+        className="bg-card border border-border/50 shadow-2xl rounded-xl p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto space-y-4 font-sans"
       >
         <div className="flex justify-between items-center pb-2 border-b border-border/40">
           <div className="space-y-0.5">
@@ -94,6 +96,10 @@ export default function OrgCreateModal({ isOpen, onClose, plans, isCreating, onS
             />
             <p className="text-[10px] text-muted-foreground">Part of the organization&apos;s public URLs. It cannot be changed later.</p>
           </div>
+
+          <TimeZoneField value={form.timezone} onChange={(timezone) => setForm((prev) => ({ ...prev, timezone }))}>
+            <p className="text-[10px] text-muted-foreground">The clock for this organization&apos;s lectures, tests and messages.</p>
+          </TimeZoneField>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">

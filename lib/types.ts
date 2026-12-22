@@ -73,6 +73,8 @@ export interface Organization {
   /** Main app org type (detail view only). */
   /** null = never set (acts as Individual). */
   profileType?: OrgProfileType | null;
+  /** Saved IANA time zone (detail view only); null = never set (India time). */
+  timezone?: string | null;
   /** Institution flags this organization effectively has (list view only). */
   features?: string[];
   notes: SupportNote[];

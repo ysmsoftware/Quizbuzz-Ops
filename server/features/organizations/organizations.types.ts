@@ -52,6 +52,8 @@ export interface OrgProfileDetail {
   onboardingCompleted: boolean;
   /** Main app OrgProfileType; null = never set (acts as Individual). */
   profileType: OrgProfileType | null;
+  /** Main app organization_profiles.timezone, as saved; null = never set (India time). */
+  timezone: string | null;
   plan: {
     slug: string;
     name: string;

@@ -16,6 +16,7 @@ import { format } from 'date-fns';
 import { Organization } from '@/lib/types';
 import StatusBadge from '@/components/ui/StatusBadge';
 import { orgTypeLabel } from '@/lib/constants/org-profile-types';
+import { readTimeZone } from '@/lib/time-zone';
 
 interface OrgDetailHeaderProps {
   organization: Organization;
@@ -44,6 +45,7 @@ export default function OrgDetailHeader({
   canManage,
 }: OrgDetailHeaderProps) {
   const router = useRouter();
+  const timeZone = readTimeZone(organization.timezone);
 
   return (
     <div className="space-y-6 font-sans">
@@ -86,6 +88,16 @@ export default function OrgDetailHeader({
                 <StatusBadge tone="accent">{orgTypeLabel(organization.profileType)}</StatusBadge>
               ) : (
                 <span title="No type recorded; the main app treats it as an Individual organizer.">Type not set (acts as Individual)</span>
+              )}
+              <span>•</span>
+              <span>
+                Time zone: {timeZone.zone}
+                {timeZone.state === 'default' && ' (default)'}
+              </span>
+              {timeZone.state === 'invalid' && (
+                <span className="text-amber-600 dark:text-amber-400">
+                  Saved value &ldquo;{organization.timezone}&rdquo; is invalid, so India time is used
+                </span>
               )}
             </div>
           </div>

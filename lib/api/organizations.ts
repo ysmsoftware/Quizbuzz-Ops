@@ -158,6 +158,7 @@ export async function getOrganizationDetail(orgId: string): Promise<Organization
       participantCount: raw.participantCount,
       registrations: raw.registrations,
       profileType: raw.profileType,
+      timezone: raw.timezone,
       suspendReason: raw.suspension?.reason,
       suspendedAt: raw.suspension?.suspendedAt,
       notes: notes,
@@ -177,6 +178,8 @@ export interface CreateOrganizationInput {
   planId?: string;
   /** Set now, the owner sees it read-only in onboarding; omit to let them choose. */
   profileType?: OrgProfileType;
+  /** IANA name; the server defaults to Asia/Kolkata. */
+  timezone?: string;
 }
 
 export async function createOrganization(input: CreateOrganizationInput): Promise<{ id: string; slug: string; createdAccount: boolean; planAssigned: boolean ; ownerNotified: boolean }> {
@@ -194,7 +197,7 @@ export async function getTypeChangePreview(orgId: string, to: OrgProfileType) {
   return apiRequest<TypeChangePreview>(`/api/v1/ops/organizations/${orgId}/type-change?to=${to}`);
 }
 
-export async function updateOrganization(orgId: string, input: { name?: string; logoUrl?: string | null; profileType?: OrgProfileType }): Promise<void> {
+export async function updateOrganization(orgId: string, input: { name?: string; logoUrl?: string | null; profileType?: OrgProfileType; timezone?: string }): Promise<void> {
   await apiRequest(`/api/v1/ops/organizations/${orgId}`, {
     method: 'PATCH',
     body: JSON.stringify(input),

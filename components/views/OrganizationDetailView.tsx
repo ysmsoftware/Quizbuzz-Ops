@@ -30,6 +30,7 @@ import OrgReactivateModal from './organization-detail/modals/OrgReactivateModal'
 import OrgDeleteModal from './organization-detail/modals/OrgDeleteModal';
 import { useResetOnChange } from '@/lib/hooks/useResetOnChange';
 import { errorMessage } from '@/lib/errors';
+import { readTimeZone } from '@/lib/time-zone';
 
 interface DetailViewProps {
   orgId: string;
@@ -37,6 +38,12 @@ interface DetailViewProps {
 }
 
 type DetailTab = 'overview' | 'members' | 'contests' | 'participants' | 'institution' | 'packs' | 'features' | 'payments' | 'invoices' | 'payout_account' | 'notes' | 'subscription' | 'activity';
+
+/** What the edit form starts with: the zone in effect, or nothing when the saved value is unreadable. */
+const initialTimeZone = (saved: string | null | undefined) => {
+  const { zone, state } = readTimeZone(saved);
+  return state === 'invalid' ? '' : zone;
+};
 
 export default function OrganizationDetailView({ orgId, onBack }: DetailViewProps) {
   const router = useRouter();
@@ -84,15 +91,17 @@ export default function OrganizationDetailView({ orgId, onBack }: DetailViewProp
     name: '',
     logoUrl: '',
     profileType: 'INDIVIDUAL',
+    timezone: '',
   });
 
   // Populate Edit Fields when organization is loaded
-  useResetOnChange(`${organization?.id}|${organization?.name}|${organization?.logoUrl}|${organization?.hasCustomLogo}|${organization?.profileType}`, () => {
+  useResetOnChange(`${organization?.id}|${organization?.name}|${organization?.logoUrl}|${organization?.hasCustomLogo}|${organization?.profileType}|${organization?.timezone}`, () => {
     if (organization) {
       setEditFields({
         name: organization.name,
         logoUrl: organization.hasCustomLogo ? organization.logoUrl : '',
         profileType: organization.profileType ?? 'INDIVIDUAL',
+        timezone: initialTimeZone(organization.timezone),
       });
     }
   });
@@ -144,7 +153,13 @@ export default function OrganizationDetailView({ orgId, onBack }: DetailViewProp
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await updateOrg({ name: editFields.name.trim(), logoUrl: editFields.logoUrl.trim() || null, profileType: editFields.profileType });
+      await updateOrg({
+        name: editFields.name.trim(),
+        logoUrl: editFields.logoUrl.trim() || null,
+        profileType: editFields.profileType,
+        // Sent only when picked, so saving a name never rewrites the zone.
+        timezone: editFields.timezone !== initialTimeZone(organization.timezone) ? editFields.timezone : undefined,
+      });
       toast('Profile Updated', 'Organization modifications have been saved.', 'success');
       setIsEditOpen(false);
     } catch (err) {
@@ -331,6 +346,7 @@ export default function OrganizationDetailView({ orgId, onBack }: DetailViewProp
       <OrgEditModal
         orgId={orgId}
         savedType={organization.profileType ?? null}
+        savedTimeZone={organization.timezone ?? null}
         isOpen={isEditOpen}
         onClose={() => setIsEditOpen(false)}
         editFields={editFields}

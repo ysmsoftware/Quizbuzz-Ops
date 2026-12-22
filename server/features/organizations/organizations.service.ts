@@ -1,4 +1,5 @@
 import { stopAutoDebit } from '../autodebit/autodebit.service';
+import { readTimeZone } from '../../../lib/time-zone';
 import { usageWindow } from '../subscriptions/access-dates';
 import { IOrganizationsRepository, OrganizationsRepository } from './organizations.repository';
 import { writeAuditLogEntry, AuditActor } from '../../audit/audit-writer';
@@ -168,6 +169,7 @@ export class OrganizationsService implements IOrganizationsService {
       onboardingStep: rawOrg.onboardingStep,
       onboardingCompleted: rawOrg.onboardingCompleted,
       profileType: rawOrg.profileType ?? null,
+      timezone: rawOrg.timezone ?? null,
       plan: planInfo,
       suspension: suspensionInfo,
     };
@@ -283,6 +285,7 @@ export class OrganizationsService implements IOrganizationsService {
         ownerLastName: rest.join(' '),
         ownerEmail: input.ownerEmail,
         profileType: input.profileType,
+        timezone: input.timezone,
       });
     } catch (err: any) {
       if (err?.code === '23505') throw new ConflictError('An organization or account with these details already exists');
@@ -294,6 +297,7 @@ export class OrganizationsService implements IOrganizationsService {
       ownerEmail: input.ownerEmail,
       createdOwnerAccount: created.createdAdmin,
       planId: input.planId ?? null,
+      timezone: input.timezone,
     });
 
     const frontend = env.MAIN_APP_FRONTEND_URL.replace(/\/$/, '');
@@ -331,6 +335,16 @@ export class OrganizationsService implements IOrganizationsService {
       await writeAuditLogEntry(actor, 'org.type_changed', AuditTargetType.ORGANIZATION, orgId, fields.name ?? org.name, {
         before: currentType,
         after: input.profileType,
+      });
+    }
+
+    // An unreadable saved value never equals a real zone, so choosing one repairs it.
+    const saved = readTimeZone(org.timezone);
+    if (input.timezone !== undefined && (saved.state === 'invalid' || input.timezone !== saved.zone)) {
+      await this.repo.setMainDbTimeZone(orgId, input.timezone);
+      await writeAuditLogEntry(actor, 'org.timezone_changed', AuditTargetType.ORGANIZATION, orgId, fields.name ?? org.name, {
+        before: org.timezone?.trim() || saved.zone,
+        after: input.timezone,
       });
     }
   }

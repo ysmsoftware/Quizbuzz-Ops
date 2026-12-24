@@ -13,6 +13,8 @@ export interface OrgListMember {
   logoUrl: string;
   /** Institution flags this organization effectively has (grant active, global on). */
   features: string[];
+  /** Temporary: filled by the demo college tab. */
+  isDemo?: boolean;
   /** null = never set (acts as Individual). */
   profileType: OrgProfileType | null;
   memberCount: number; // Owner, Admin and Viewer only: what the plan's member limit counts

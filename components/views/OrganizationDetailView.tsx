@@ -6,7 +6,7 @@ import { useOrganizationDetail } from '@/lib/hooks/useOrganizations';
 import { usePlans } from '@/lib/hooks/usePlans';
 import { useCurrentAdmin } from '@/lib/hooks/useAuth';
 import { useToast } from '@/components/ui/Toast';
-import { Globe, Users, Trophy, User, CreditCard, FileText, Notebook, Layers, Landmark, GraduationCap, Package, ToggleRight, History, type LucideIcon } from 'lucide-react';
+import { Globe, Users, Trophy, User, CreditCard, FileText, Notebook, Layers, Landmark, GraduationCap, Package, ToggleRight, History, FlaskConical, type LucideIcon } from 'lucide-react';
 
 import OrgDetailHeader from './organization-detail/OrgDetailHeader';
 import OrgOverviewTab from './organization-detail/tabs/OrgOverviewTab';
@@ -21,6 +21,7 @@ import MainAppAuditLogTable from './audit-log/MainAppAuditLogTable';
 import OrgInstitutionTab from './organization-detail/tabs/OrgInstitutionTab';
 import OrgPacksTab from './organization-detail/tabs/OrgPacksTab';
 import OrgFeaturesTab from './organization-detail/tabs/OrgFeaturesTab';
+import OrgDemoCollegeTab from './organization-detail/tabs/OrgDemoCollegeTab';
 import OrgInvoicesTab from './invoices/OrgInvoicesTab';
 import OrganizationSubscriptionTab from './OrganizationSubscriptionTab';
 
@@ -37,7 +38,7 @@ interface DetailViewProps {
   onBack?: () => void;
 }
 
-type DetailTab = 'overview' | 'members' | 'contests' | 'participants' | 'institution' | 'packs' | 'features' | 'payments' | 'invoices' | 'payout_account' | 'notes' | 'subscription' | 'activity';
+type DetailTab = 'overview' | 'members' | 'contests' | 'participants' | 'institution' | 'packs' | 'features' | 'payments' | 'invoices' | 'payout_account' | 'notes' | 'subscription' | 'activity' | 'demo_college';
 
 /** What the edit form starts with: the zone in effect, or nothing when the saved value is unreadable. */
 const initialTimeZone = (saved: string | null | undefined) => {
@@ -218,6 +219,7 @@ export default function OrganizationDetailView({ orgId, onBack }: DetailViewProp
     { id: 'contests', label: 'Contests', icon: Trophy },
     { id: 'participants', label: 'Participants', icon: User },
     { id: 'institution', label: 'Institution', icon: GraduationCap },
+    { id: 'demo_college', label: 'Demo college', icon: FlaskConical },
     { id: 'packs', label: 'Packs', icon: Package },
     { id: 'features', label: 'Features', icon: ToggleRight },
     { id: 'payments', label: 'Payments', icon: CreditCard },
@@ -300,6 +302,8 @@ export default function OrganizationDetailView({ orgId, onBack }: DetailViewProp
         )}
 
         {activeTab === 'institution' && <OrgInstitutionTab orgId={organization.id} />}
+
+        {activeTab === 'demo_college' && <OrgDemoCollegeTab orgId={organization.id} owner={organization.ownerEmail} canManage={admin?.role === 'SUPER_ADMIN'} />}
 
         {activeTab === 'packs' && <OrgPacksTab orgId={organization.id} />}
 

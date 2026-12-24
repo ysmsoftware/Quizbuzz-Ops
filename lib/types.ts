@@ -70,6 +70,8 @@ export interface Organization {
   registrations?: RegistrationCounts;
   /** false = the plan shown is only the free default (no subscription record). */
   hasSubscription?: boolean;
+  /** Temporary: filled by the demo college tab (list only). */
+  isDemo?: boolean;
   /** Main app org type (detail view only). */
   /** null = never set (acts as Individual). */
   profileType?: OrgProfileType | null;

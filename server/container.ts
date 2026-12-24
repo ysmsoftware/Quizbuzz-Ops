@@ -23,6 +23,10 @@ import { PaymentDetailsController } from './features/payment-details/payment-det
 import { FailedJobsRepository } from './features/failed-jobs/failed-jobs.repository';
 import { FailedJobsService } from './features/failed-jobs/failed-jobs.service';
 import { FailedJobsController } from './features/failed-jobs/failed-jobs.controller';
+import { DemoCollegeRepository } from './features/demo-college/demo-college.repository';
+import { DemoCollegeService } from './features/demo-college/demo-college.service';
+import { DemoCollegeController } from './features/demo-college/demo-college.controller';
+import { writeAuditLogEntry } from './audit/audit-writer';
 import { OpsMetricsRepository } from './features/ops-metrics/ops-metrics.repository';
 import { OpsMetricsService } from './features/ops-metrics/ops-metrics.service';
 import { OpsMetricsController } from './features/ops-metrics/ops-metrics.controller';
@@ -141,6 +145,14 @@ export const failedJobsController = new FailedJobsController(failedJobsService);
 export const opsMetricsController = new OpsMetricsController(opsMetricsService);
 export const jobCheckpointsController = new JobCheckpointsController(jobCheckpointsService);
 export const featureFlagsController = new FeatureFlagsController(featureFlagsService);
+// Temporary: the demo college tab (Quizbuzz-new backend/src/modules/demo-college/README.md says how to remove it).
+export const demoCollegeController = new DemoCollegeController(
+  new DemoCollegeService(
+    new DemoCollegeRepository(),
+    (key, orgId, admin) => featureFlagsService.setOrgOverride(key, orgId, true, 'Demo college', null, admin),
+    (admin, action, orgId, orgName, details) => writeAuditLogEntry(admin, action, 'ORGANIZATION', orgId, orgName, details)
+  )
+);
 export const billingController = new BillingController(billingService);
 export const bookingsController = new BookingsController(bookingsService);
 export const institutionController = new InstitutionController(institutionService);

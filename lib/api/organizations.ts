@@ -86,6 +86,7 @@ export async function getOrganizations(params: GetOrganizationsParams = {}): Pro
     planId: item.plan.slug,
     hasSubscription: item.plan.hasSubscription,
     features: item.features ?? [],
+    isDemo: item.isDemo,
     profileType: item.profileType,
     createdAt: item.createdAt,
     updatedAt: item.createdAt,

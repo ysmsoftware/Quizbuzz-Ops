@@ -95,6 +95,7 @@ export class OrganizationsService implements IOrganizationsService {
         ownerEmail: r.ownerEmail,
         logoUrl: r.logoUrl || orgLogoFallback(r.name),
         features: r.features ?? [],
+        isDemo: r.isDemo ?? false,
         profileType: r.profileType ?? null,
         memberCount: r.memberCount,
         staffLoginCount: r.staffLoginCount ?? 0,

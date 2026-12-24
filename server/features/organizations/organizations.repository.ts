@@ -169,7 +169,8 @@ export class OrganizationsRepository implements IOrganizationsRepository {
         (SELECT "profileType" FROM organization_profiles WHERE "organizationId" = o.id) as "profileType",
         ${ownerNameSql('o')} as "ownerName",
         ${ownerEmailSql('o')} as "ownerEmail",
-        ${effectiveOptInKeysSql('o.id', dataKeysParam)} as features
+        ${effectiveOptInKeysSql('o.id', dataKeysParam)} as features,
+        EXISTS (SELECT 1 FROM org_members dm JOIN admins da ON da.id = dm."adminId" WHERE dm."organizationId" = o.id AND da.email LIKE '%.demo.test') as "isDemo"
       FROM organizations o
       ${where.sql}
       ORDER BY ${sortSql} ${direction}, o.id ASC

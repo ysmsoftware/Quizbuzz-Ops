@@ -445,6 +445,7 @@ export default function OrganizationsView() {
                           <div className="min-w-0">
                             <span className="block truncate font-semibold">{org.name}</span>
                             <span className="text-[10px] font-mono text-muted-foreground uppercase">{org.slug}</span>
+                            {org.isDemo && <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400">Demo</span>}
                           </div>
                         </div>
                       </td>

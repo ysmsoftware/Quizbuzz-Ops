@@ -80,6 +80,7 @@ function DemoCollege({ orgId, owner }: { orgId: string; owner?: string | null })
         <section aria-label="Demo password" className="border border-amber-500/40 bg-amber-500/10 rounded-xl p-5 space-y-2">
           <h3 className="text-sm font-bold text-foreground">Password for every demo staff login</h3>
           <CopyText value={secret} className="text-base font-bold text-foreground" />
+          <p className="text-xs text-foreground">It works only for the invented staff. The owner{owner ? ` (${owner})` : ''} signs in with their own password; if they never set one, they use Forgot password.</p>
           <p className="text-xs text-muted-foreground">Copy it now. It&apos;s shown only this once. If you lose it, make a new one here after the filling is done.</p>
           <button onClick={() => setSecret(null)} className={PLAIN}>I&apos;ve copied it</button>
         </section>
